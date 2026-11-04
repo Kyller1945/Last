@@ -1,0 +1,4 @@
+.date-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}.date-grid input{width:100%;padding:12px;border:1px solid #adbec1;border-radius:8px;font:inherit;background:white;color:var(--ink)}#result{padding:18px;background:#e8f5f0;border-radius:10px}#filename{overflow-wrap:anywhere}#status{white-space:pre-wrap}.workspace h2:not(:first-child){margin-top:28px}@media(max-width:500px){.date-grid{grid-template-columns:1fr;gap:0}}
+
+#sheet-name{width:100%;padding:12px;border:1px solid #adbec1;border-radius:8px;font:inherit;background:white;color:var(--ink);text-align:left}
+#oldest{width:100%;padding:12px;border:1px solid #adbec1;border-radius:8px;font:inherit;background:#edf3f1;color:var(--ink)}
