@@ -1,6 +1,6 @@
-# Corrector TXT y reporte de mes
+# Herramientas de trabajo
 
-Una página con dos opciones: **CORRECTOR TXT** y **REPORTE DE MES**. Ambos procesos se ejecutan en el navegador; los archivos no se envían a servidores.
+Una página con cuatro opciones: **CORRECTOR TXT**, **REPORTE DE MES**, **REPORTE DE LOTES** y **CORREGIR ZIP BANCARIO**. Todos los procesos se ejecutan en el navegador; los archivos no se envían a servidores.
 
 ## Actualizar tu página
 
@@ -16,7 +16,9 @@ Una página con dos opciones: **CORRECTOR TXT** y **REPORTE DE MES**. Ambos proc
 
 - `index.html`, `app.js`, `styles.css`: corrector TXT.
 - `reporte.html`, `reporte.js`, `reporte.css`: reporte mensual.
-- `lib/corrector.js` y `lib/report.js`: procesamiento.
+- `lotes.html`, `lotes.js`, `lotes.css`: lotes de proveedores desde Excel.
+- `bancos.html`, `bancos.js`, `bancos.css`: corrección de los TXT bancarios dentro de un ZIP.
+- `lib/corrector.js`, `lib/report.js`, `lib/lotes.js`, `lib/bancos.js`, `lib/bancos-zip.js`: procesamiento.
 - `assets/icon.svg`: icono.
 - `vendor`: ExcelJS 4.4.0, JSZip 3.10.1 y sus licencias.
 - `README.md` y `.nojekyll`.
@@ -75,7 +77,46 @@ GitHub sirve la página y puede registrar datos habituales de la visita, como la
 
 ## Verificación
 
-46 pruebas automáticas del corrector, filtros y privacidad. Prueba de navegación, generación, descarga, limpieza y tamaño móvil en Edge. Con el ejemplo se compararon los registros conservados celda por celda y se conciliaron las sumas por proveedor y mes. Se verificaron las cinco hojas, XML, campos y registros de la caché de la tabla dinámica con un lector independiente. Se comprobó con Excel de escritorio la apertura normal y la actualización de la tabla dinámica, tanto al generar como al actualizar desde TOTAL.
+Pruebas automáticas del corrector, filtros, ZIP bancario y privacidad. Prueba de navegación, generación, descarga, limpieza y tamaño móvil en Edge. Con el ejemplo Excel se compararon los registros conservados celda por celda y se conciliaron las sumas por proveedor y mes. Se verificaron las cinco hojas, XML, campos y registros de la caché de la tabla dinámica con un lector independiente. Se comprobó con Excel de escritorio la apertura normal y la actualización de la tabla dinámica, tanto al generar como al actualizar desde TOTAL.
+
+La función bancaria se contrastó con los 16 archivos del ZIP de ejemplo (12 BCP y 4 BBVA) y con un TXT BBVA adicional. Se comprobó byte por byte que solo desaparece el documento nulo y cambian los contadores correspondientes, conservando los proveedores y el importe total. La descarga generada en Edge coincide con la del módulo. No se ha enviado ningún archivo a una plataforma bancaria. Los ejemplos reales y los resultados de las pruebas no se incluyen en la distribución.
+
+## CORREGIR ZIP BANCARIO
+
+1. Abre la nueva opción del menú.
+2. Selecciona o arrastra el ZIP con los archivos de pago. Pueden estar dentro de carpetas; se admiten los BCP sin extensión.
+3. Pulsa **Corregir ZIP**. Revisa los cambios y los avisos de cada archivo.
+4. Descarga `<nombre original>_corregido.zip`. Los archivos internos conservan exactamente sus nombres y rutas. Se añade `_reporte_correcciones.csv`; si ese nombre existe, se usa un sufijo para no reemplazarlo. También puedes descargar el CSV por separado.
+
+### Correcciones BCP
+
+- En registros de proveedor, tipo de cuenta `C` para 13 dígitos, `A` para 14 y `B` para 20. Se conserva el número, incluidos los ceros iniciales.
+- En el campo de identificación, `16` para un RUC de 11 dígitos y `11` para un DNI de 8. Otros tipos o longitudes se señalan para revisión.
+- Solo en la cuenta de cargo de la cabecera, se eliminan los guiones y se añaden tantos espacios al final del campo como guiones eliminados. **Tres guiones se sustituyen por tres espacios en total**, manteniendo la posición del importe. No se tocan los guiones de las facturas.
+
+Se comprueban los importes del proveedor, de sus documentos y de la cabecera. El número de cuenta no se consulta al banco ni se verifica su titularidad.
+
+### Corrección BBVA
+
+Se reconoce la estructura de AX con registros `3110`, `3120`, `3210`, `3220`, `3310`, `3810` y `3910`. Se elimina un documento `3310` solo si el importe es cero y el número está vacío/en ceros o alguna fecha falta o es inválida. Un documento completo y válido de importe cero permanece.
+
+Se actualizan los contadores de registros y documentos del proveedor (`3810`) y el contador de registros del lote (`3910`). El contador general de proveedores no cambia. Los controles y totales originales deben cuadrar antes de aplicar correcciones; todos los importes se concilian en céntimos enteros.
+
+Si un proveedor quedaría sin documentos válidos, no se elimina automáticamente: se conserva el archivo para revisión. Se reconocen también los documentos nulos de AX que omiten los campos de fecha y por ello son más cortos.
+
+### Reporte y casos pendientes
+
+El reporte muestra archivo, banco, estado, línea original, proveedor, DNI/RUC, cuenta, campo modificado, valor anterior, valor nuevo y total antes/después. Sirve para identificar qué corregir en AX. Los identificadores numéricos largos o con ceros iniciales llevan un apóstrofo en el CSV para evitar que Excel los redondee; la pantalla muestra el valor original.
+
+**«Revisar · original conservado» significa que ese archivo está dentro del ZIP, completo y SIN CORREGIR.** Puede deberse a una cuenta vacía, longitud desconocida, registro partido, discrepancia de importe o formato no soportado. No se aplican cambios parciales a ese archivo ni se inventan datos. Los demás archivos del ZIP se procesan normalmente.
+
+Los adjuntos de otros formatos se conservan sin procesar. El estado «Sin cambios» se refiere a las reglas de esta herramienta, no a una certificación de aceptación bancaria. Es una corrección de formatos, no una operación de pago.
+
+### Límites y conservación
+
+Hasta 20 MiB comprimidos, 60 MiB descomprimidos, 200 entradas incluyendo carpetas y 5 MiB por archivo. ZIP estándar sin contraseña, con compresión Deflate o sin compresión. Se rechazan rutas inseguras, nombres duplicados, archivos corruptos y ZIP64.
+
+Los TXT se modifican por posiciones de bytes: se conservan ANSI/Windows-1252 o UTF-8 compatible con los anchos del formato, BOM UTF-8 si existe y saltos CRLF, LF o CR. No se recodifican los nombres de proveedores ni se normalizan espacios. UTF-16/UTF-32 y variantes no reconocidas se señalan para revisión. La recompresión puede cambiar los bytes y el tamaño del contenedor ZIP, sin alterar los contenidos que no requieren corrección.
 
 
 ## Actualizar después de editar TOTAL

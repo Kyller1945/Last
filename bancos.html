@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Corrige los TXT de tus lotes BCP y BBVA dentro de un ZIP, con un reporte de cambios y procesamiento local.">
+  <title>Corregir ZIP bancario</title>
+  <link rel="icon" href="./assets/icon.svg">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./reporte.css">
+  <link rel="stylesheet" href="./bancos.css">
+  <script src="./vendor/jszip.min.js" defer></script>
+  <script type="module" src="./bancos.js"></script>
+</head>
+<body class="bank-page">
+<div class="page-shell">
+  <header class="masthead"><a class="brand" href="./index.html">Herramientas de trabajo</a><span class="local-badge">Procesamiento local</span></header>
+  <nav class="tool-nav" aria-label="Herramientas">
+    <a href="./index.html">CORRECTOR TXT</a><a href="./reporte.html">REPORTE DE MES</a><a href="./lotes.html">REPORTE DE LOTES</a><a href="./bancos.html" aria-current="page">CORREGIR ZIP BANCARIO</a>
+  </nav>
+  <main>
+    <section class="intro" aria-labelledby="page-title">
+      <p class="eyebrow">TXT DE PAGOS · BCP Y BBVA</p>
+      <h1 id="page-title">Tus lotes, corregidos<span class="title-dot">.</span></h1>
+      <p class="intro-copy">Un ZIP de entrada. Los mismos archivos de salida.<br>Con un reporte para saber exactamente qué cambió.</p>
+    </section>
+    <noscript><p class="noscript">Activa JavaScript en el navegador para procesar el ZIP en tu equipo.</p></noscript>
+    <section class="workspace" aria-labelledby="upload-title">
+      <div class="bank-section-heading"><h2 id="upload-title">Carga tu lote de pagos</h2><span class="bank-tag">.ZIP</span></div>
+      <label id="drop" class="drop-zone" for="file">
+        <span class="bank-upload-symbol" aria-hidden="true">ZIP</span>
+        <strong>Arrastra aquí tu archivo ZIP</strong>
+        <span class="drop-description">Incluye los TXT y los archivos BCP sin extensión.</span>
+        <span class="button button-primary">Seleccionar ZIP</span>
+        <input id="file" class="sr-only" type="file" accept=".zip,application/zip" aria-describedby="limits">
+      </label>
+      <p id="limits" class="bank-muted">Hasta 20 MiB · 200 entradas · 5 MiB por archivo · sin contraseña.</p>
+      <p id="filename" class="selected-file">Ningún archivo seleccionado.</p>
+      <div class="report-actions"><button id="generate" class="button button-primary" disabled>Corregir ZIP</button><button id="clear" class="button button-clear" type="button">Limpiar</button></div>
+      <p id="status" role="status" aria-live="polite">Selecciona un ZIP para comenzar.</p>
+      <p class="privacy-note">Tus archivos se procesan en este navegador. Sin subidas ni historial.</p>
+    </section>
+    <section id="result" class="workspace bank-results" aria-labelledby="result-title" hidden>
+      <div class="bank-section-heading"><h2 id="result-title">Resultado de la revisión</h2><span id="bank-counts" class="bank-muted"></span></div>
+      <div class="bank-stats"><div><strong id="count-corrected">0</strong><span>Corregidos</span></div><div><strong id="count-unchanged">0</strong><span>Sin cambios</span></div><div><strong id="count-review">0</strong><span>Para revisar</span></div></div>
+      <p id="review-warning" class="bank-warning" hidden></p>
+      <p id="result-note"></p>
+      <div class="report-actions"><a id="download" class="button button-primary">Descargar ZIP corregido</a><a id="report-download" class="button button-secondary">Descargar reporte CSV</a></div>
+      <p class="bank-muted">El ZIP conserva los nombres y carpetas originales e incluye el reporte. El CSV también se puede abrir en Excel.</p>
+      <div id="files" class="bank-file-list"></div>
+    </section>
+    <section class="bank-rules" aria-labelledby="rules-title">
+      <h2 id="rules-title">Qué revisa esta herramienta</h2>
+      <div class="bank-rule-grid">
+        <article><span class="bank-tag">BCP</span><h3>Cuentas y documentos</h3><p>Corrige C, A o B según los 13, 14 o 20 dígitos de la cuenta. Ajusta 16 para RUC y 11 para DNI. Retira los guiones de la cuenta de cargo y repone los espacios al final del campo.</p></article>
+        <article><span class="bank-tag">BBVA</span><h3>Documentos nulos</h3><p>Retira documentos de importe cero con número o fechas incompletos o inválidos. Ajusta los contadores correspondientes y comprueba que el total del lote permanezca igual.</p></article>
+      </div>
+      <details><summary>Archivos que necesitan revisión</summary><p>Si falta una cuenta, la estructura no se reconoce, los importes no cuadran o un proveedor quedaría sin documentos válidos, se conserva ese archivo completo sin corregir y se indica el motivo. Los documentos válidos de importe cero permanecen.</p><p>Se mantienen los números, los demás campos, los espacios y los saltos de línea. Esta revisión cubre los formatos AX utilizados en tus ejemplos; la aceptación final corresponde a la plataforma bancaria.</p></details>
+    </section>
+  </main>
+  <footer><span>Herramientas de trabajo</span><span>Archivos en tu equipo</span></footer>
+</div>
+</body>
+</html>
